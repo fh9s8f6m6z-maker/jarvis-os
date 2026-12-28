@@ -1,0 +1,227 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>JARVIS OS</title>
+<meta name="claude:search" content="A futuristic JARVIS-style AI assistant dashboard. Chat by text or voice in English or Urdu, hear replies, translate, summarize and search the web, with a glowing blue animated core.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--bg:#020611;--panel:#07132b;--blue:#168bff;--cyan:#39e6ff;--text:#d9f4ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top,#0b1f48,var(--bg) 60%) var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:12px 12px 90px}
+h1{text-align:center;letter-spacing:.3em;font-size:1.2rem;color:var(--cyan);margin:4px}
+.hud{display:grid;grid-template-columns:1fr 150px 1fr;gap:8px;align-items:center}
+.p{border:1px solid var(--blue);box-shadow:0 0 10px #168bff66 inset;border-radius:10px;padding:8px;background:var(--panel);font-size:12px;overflow-wrap:anywhere}
+.core{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;position:relative;font-weight:700;letter-spacing:.15em}
+.core i{position:absolute;inset:0;border-radius:50%;border:3px dashed var(--blue);animation:s 12s linear infinite}
+.core i+i{inset:14px;border:4px solid transparent;border-top-color:var(--cyan);border-bottom-color:var(--cyan);animation-duration:4s;animation-direction:reverse}
+.core i+i+i{inset:30px;border:2px dotted var(--cyan);box-shadow:0 0 24px var(--blue);animation-duration:8s}
+@keyframes s{to{transform:rotate(360deg)}}
+#wave{display:flex;gap:3px;height:36px;align-items:center;justify-content:center;margin:8px}
+#wave b{width:4px;height:4px;background:var(--cyan);box-shadow:0 0 6px var(--cyan);border-radius:2px}
+.on #wave b{animation:w .7s ease-in-out infinite alternate}
+@keyframes w{to{height:34px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.m{white-space:pre-wrap;unicode-bidi:plaintext;margin:8px 0}
+.m.user{margin-left:15%;border-color:var(--cyan)}
+a{color:var(--cyan);display:block}
+button,select,textarea{font:inherit;font-size:16px;color:var(--text);background:var(--panel);border:1px solid var(--blue);border-radius:10px;padding:10px;min-height:46px}
+textarea{width:100%}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.row>*{flex:1}
+button[aria-pressed=true]{background:var(--blue);color:#fff}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--blue)}
+nav button{flex:1}
+header{display:flex;justify-content:space-between;gap:8px}
+header .p{clip-path:polygon(0 0,92% 0,100% 30%,100% 100%,8% 100%,0 70%);border-width:2px;padding:8px 14px;font-size:11px}
+header b{display:block;font-size:22px;letter-spacing:.05em}
+.stage{display:grid;justify-items:center;margin:14px 0}
+.core{width:280px;height:280px;letter-spacing:0;text-align:center;filter:drop-shadow(0 0 10px var(--blue))}
+.core i{border-style:solid;border-width:6px;border-color:var(--cyan) transparent var(--blue) var(--blue)}
+.core i+i{inset:16px}.core i+i+i{inset:32px;border:2px dashed var(--blue)}
+.core div{position:relative}.core strong{display:block;font-size:40px;letter-spacing:.12em;text-shadow:0 0 14px var(--cyan)}
+.base{width:220px;height:44px;border-radius:50%;border:4px double var(--cyan);background:radial-gradient(#fff,var(--blue) 25%,transparent 70%);box-shadow:0 0 30px var(--blue)}
+.beam{width:120px;height:40px;background:linear-gradient(transparent,#168bffaa);clip-path:polygon(0 0,100% 0,65% 100%,35% 100%)}
+.hud{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hud .p{font-size:13px;border-width:2px}
+.hud button{display:block;width:100%;text-align:start;border:0;background:none;min-height:44px;padding:6px}
+.ok{color:#3dff8b}
+#say{position:fixed;left:8px;right:8px;bottom:calc(74px + env(safe-area-inset-bottom,0px));text-align:center;z-index:2}
+.mini{display:flex;gap:4px;justify-content:center;align-items:center;height:20px}
+.mini b{width:4px;height:4px;background:var(--blue);box-shadow:0 0 6px var(--cyan)}
+#say.on .mini b{animation:m .5s ease-in-out infinite alternate}
+.mini b:nth-child(even){animation-delay:-.3s!important}
+@keyframes m{to{height:20px}}
+[hidden]{display:none!important}
+</style>
+<main>
+<section id="dash"><header><div class="p"><b>JARVIS OS</b>Artificial Intelligence System</div><div class="p"><b id="time"></b><span id="date"></span></div></header>
+<div class="stage"><div class="core"><i></i><i></i><i></i><div><strong>JARVIS</strong>How can I help you, Ali?<div id="wave"></div></div></div><div class="beam"></div><div class="base"></div></div>
+<div class="hud">
+<div class="p" id="left"></div>
+<div class="p"><b>Quick Access</b><button id="qv">▷ Voice Assistant</button><button id="qs">⌕ Search</button><button id="qg">⚙ Settings</button></div>
+</div>
+</section>
+<section id="chat" hidden>
+<div id="log" aria-live="polite"></div>
+<div id="note" class="p" role="status" hidden></div>
+<div class="row"><select id="lang" aria-label="Language"><option value="en-US">English</option><option value="ur-PK">Urdu</option></select></div>
+<textarea id="in" rows="2" dir="auto" placeholder="Ask JARVIS anything"></textarea>
+<div class="row"><button id="mic">🎤 Tap to speak</button><button id="dict">⌨ Keyboard dictation</button><button id="send">Send</button><button id="web" aria-pressed="false" hidden>Web search</button></div>
+<div class="row"><button data-c="Translate this (English to Urdu, or Urdu to English): ">Translate</button><button data-c="Summarize this: ">Summarize</button><button data-c="Research this and explain: ">Research</button></div>
+<div class="row"><button id="play">Replay</button><button id="pause">Pause</button><button id="stop">Stop</button><button id="mute" aria-pressed="false">🔊 Mute</button></div>
+</section>
+<section id="settings" hidden>
+<div class="row"><label>English voice<br><select id="ven" style="width:100%"></select></label><button id="ten">Test English</button></div>
+<div class="row"><label>Urdu voice<br><select id="vur" style="width:100%"></select></label><button id="tur">Test Urdu</button></div>
+<div class="row"><button id="auto" aria-pressed="true">Read replies aloud</button><button id="mem" aria-pressed="false">Remember chat on this device</button></div>
+<div class="row"><button id="clear">Clear history</button><button id="autosend" aria-pressed="true">Auto-send voice</button></div>
+</section>
+</main>
+<div id="say" class="p" role="status" hidden><span id="saytext"></span><div class="mini"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div></div>
+<nav><button data-t="dash" aria-pressed="true">Dashboard</button><button data-t="chat" aria-pressed="false">Chat</button><button data-t="settings" aria-pressed="false">Settings</button></nav>
+<script>
+const $=i=>document.getElementById(i),synth=window.speechSynthesis,SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+let sample=null,aiState='Connecting',history=[],last='',busy=false,rec=null,sure=false;
+$('wave').innerHTML=Array.from({length:28},(_,i)=>`<b style="animation-delay:-${i*7%10/10}s"></b>`).join('');
+const note=t=>{$('note').textContent=t;$('note').hidden=!t};
+const pressed=b=>b.getAttribute('aria-pressed')==='true';
+const flip=b=>b.setAttribute('aria-pressed',!pressed(b));
+const wave=on=>document.body.classList.toggle('on',on);
+function status(){
+ const row=(k,v,ok)=>`<div>${k}: <span class="${ok?'ok':''}">${v}</span></div>`,on=navigator.onLine;
+ $('left').innerHTML='<b>System Status</b>'+row('AI Core',aiState,aiState==='Ready')+row('Network',on?'Connected':'Offline',on)+row('Mic',SR?'Detected':'Keyboard only',SR)+row('Voice',synth?'Detected':'Not available',synth);
+ const d=new Date();$('time').textContent=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});$('date').textContent=d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+}
+function add(role,text){const d=document.createElement('div');d.className='p m '+role;d.textContent=text;$('log').append(d);return d}
+const save=()=>{if(pressed($('mem')))store('jarvis',history.slice(-20))};
+let current=null,timer;
+function show(t,on){$('say').hidden=!t;$('saytext').textContent=t;wave(on);$('say').classList.toggle('on',on)}
+function voices(){
+ if(!synth)return;
+ for(const [id,l] of [['ven','en'],['vur','ur']]){
+  const v=synth.getVoices().filter(x=>x.lang.toLowerCase().startsWith(l)),el=$(id),keep=el.value||store('jarvis-'+id);
+  el.replaceChildren(...(v.length?v.map(x=>new Option(`${x.name} (${x.lang})`,x.name)):[new Option(l==='ur'?'No Urdu voice found':'Default voice','')]));
+  const male=v.find(x=>/daniel|aaron|arthur|\bmale|asad|salman/i.test(x.name));
+  if(v.some(x=>x.name===keep))el.value=keep;else if(male)el.value=male.name;
+ }
+}
+function stopSpeech(){current=null;clearTimeout(timer);if(synth)synth.cancel();$('pause').textContent='Pause';show('',false)}
+function speak(t){
+ if(!t)return;
+ if(pressed($('mute'))){stopSpeech();return}
+ if(!synth){show('Speech is not supported in this browser.',false);return}
+ stopSpeech();
+ const l=/[\u0600-\u06FF]/.test(t)?'ur':'en',u=new SpeechSynthesisUtterance(t),all=synth.getVoices();
+ const list=all.filter(x=>x.lang.toLowerCase().startsWith(l)),pick=list.find(x=>x.name===$(l==='ur'?'vur':'ven').value)||list[0];
+ if(l==='ur'&&!pick){show('No Urdu voice is available here. On iPhone, look for one under Settings, Accessibility, Spoken Content, Voices. The reply is shown as text.',false);return}
+ if(pick)u.voice=pick;u.lang=pick?pick.lang:'en-US';u.pitch=.9;current=u;
+ u.onstart=()=>{if(current!==u)return;clearTimeout(timer);show('JARVIS is Speaking',true)};
+ u.onend=()=>{if(current===u)stopSpeech()};
+ u.onerror=()=>{if(current!==u)return;clearTimeout(timer);current=null;show('Audio could not play. Tap Replay.',false)};
+ show('Starting audio…',false);
+ timer=setTimeout(()=>{if(current===u)show('Audio has not started. Check volume, then tap Replay.',false)},4000);
+ synth.speak(u);
+}
+async function send(){
+ const q=$('in').value.trim();if(!q||busy)return;
+ if(!sample){note('AI is not connected. Open this page in Claude while signed in.');return}
+ if(synth&&pressed($('auto'))){stopSpeech();synth.speak(new SpeechSynthesisUtterance(''))}
+ busy=true;$('send').disabled=$('clear').disabled=true;note('');$('in').value='';micOff();show('Processing…',false);
+ add('user',q);const out=add('ai','Thinking…');
+ const msgs=[...history.slice(-10),{role:'user',content:q}];
+ msgs[0]={role:msgs[0].role,content:`You are JARVIS, a helpful assistant. Reply briefly in plain text, in ${$('lang').value==='ur-PK'?'Urdu':'English'} unless asked otherwise. You cannot control the phone or take actions.\n\n${msgs[0].content}`};
+ try{
+  const web=pressed($('web'));
+  const r=await sample(msgs,{cache:false,webSearch:web,onText:x=>out.textContent=x.text});
+  out.textContent=last=r.text;
+  (r.sources||[]).forEach(s=>{if(/^https?:\/\//.test(s.url)){const a=document.createElement('a');a.href=s.url;a.target='_blank';a.rel='noopener';a.textContent=s.title||s.url;out.append(a)}});
+  history.push({role:'user',content:q},{role:'assistant',content:r.text});save();
+  pressed($('auto'))?speak(r.text):show('',false);
+ }catch(e){show('',false);out.textContent=e.message||'No reply. Please try again.';$('in').value=q}
+ busy=false;$('send').disabled=$('clear').disabled=false;status();
+}
+$('send').onclick=send;
+const kb='Tap the text box and use the microphone on your iPhone keyboard instead.';
+const micErrors={'not-allowed':'Microphone permission was refused or is blocked here. Check the microphone setting for Safari or the Claude app. '+kb,'service-not-allowed':'Speech recognition is not allowed here. Check that Siri and Dictation are on. '+kb,'audio-capture':'No microphone was found. '+kb,'no-speech':'I did not hear anything. Tap the microphone and try again.','network':'Speech recognition needs a network connection.','language-not-supported':'This language is not supported for speech input. '+kb};
+let asking=false,micOK=false;
+async function allowMic(){
+ if(asking)return;
+ const where=window.top!==window?' This app is inside another page, which can block the microphone. Open its link in the Safari app, not a browser inside another app.':'';
+ const no='Microphone permission was denied or is blocked. In Safari, check the website settings for Microphone.';
+ if(!window.isSecureContext){note('Microphone access needs a secure HTTPS address. '+kb);return}
+ if(!navigator.mediaDevices?.getUserMedia){note('This browser does not support microphone access here.'+where+' '+kb);return}
+ asking=true;note('Asking for microphone permission…');
+ try{
+  let state;try{state=(await navigator.permissions.query({name:'microphone'})).state}catch(e){}
+  if(state==='denied')note(no+where+' '+kb);
+  else{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop());micOK=true;note('Permission granted. Nothing is recording yet. Tap the microphone button again to speak.')}
+ }catch(e){note(({NotAllowedError:no,NotFoundError:'No microphone was found.',NotReadableError:'The microphone is busy in another app.'}[e.name]||'Could not open the microphone.')+where+' '+kb)}
+ asking=false;
+}
+function micDone(){rec=null;wave(false);$('mic').textContent='🎤 Tap to speak';if($('saytext').textContent.startsWith('Listening'))show('',false)}
+$('mic').onclick=()=>{
+ if(rec){rec.stop();return}
+ if(busy)return;
+ stopSpeech();note('');
+ if(!SR){note('Speech recognition is not available here. '+kb);$('in').focus();return}
+ if(!micOK){allowMic();return}
+ const before=$('in').value;let limit,failed=false;
+ if(synth&&!pressed($('mute')))synth.speak(new SpeechSynthesisUtterance(''));
+ try{
+  const r=new SR();rec=r;r.lang=$('lang').value;r.interimResults=true;r.continuous=false;
+  r.onstart=()=>{show('Listening… tap the mic button to stop',true);$('mic').textContent='■ Stop listening'};
+  r.onresult=e=>{if(rec===r)$('in').value=(before?before.trimEnd()+' ':'')+[...e.results].map(x=>x[0].transcript).join('')};
+  r.onerror=e=>{failed=true;if(e.error==='not-allowed')micOK=false;if(e.error!=='aborted')note(micErrors[e.error]||'Speech recognition failed. '+kb)};
+  r.onend=()=>{clearTimeout(limit);if(rec!==r)return;micDone();if($('in').value===before)return;if(pressed($('autosend'))&&!failed)send();else note('Check the text, then tap Send.')};
+  show('Waiting for microphone permission…',false);$('mic').textContent='■ Cancel';
+  r.start();limit=setTimeout(()=>r.abort(),30000);
+ }catch(e){micDone();show('',false);note('Could not start the microphone. '+kb)}
+};
+function micOff(){if(rec){const r=rec;micDone();r.abort()}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)micOff()});
+$('dict').onclick=()=>{micOff();$('in').focus();note('Tap the microphone key on your iPhone keyboard and speak. If there is no key, turn on Dictation in Settings, General, Keyboard.')};
+$('play').onclick=()=>last?speak(last):show('There is no reply to replay yet.',false);
+$('pause').onclick=()=>{
+ if(!current)return;
+ if($('pause').textContent==='Pause'){synth.pause();$('pause').textContent='Resume';show('Speech paused',false)}
+ else{synth.resume();$('pause').textContent='Pause';show('JARVIS is Speaking',true)}
+};
+$('stop').onclick=stopSpeech;
+$('mute').onclick=()=>{flip($('mute'));const m=pressed($('mute'));$('mute').textContent=m?'🔇 Unmute':'🔊 Mute';store('jarvis-mute',m);if(m)stopSpeech()};
+if(store('jarvis-mute')){$('mute').setAttribute('aria-pressed','true');$('mute').textContent='🔇 Unmute'}
+$('autosend').onclick=()=>flip($('autosend'));
+$('ven').onchange=()=>store('jarvis-ven',$('ven').value);
+$('vur').onchange=()=>store('jarvis-vur',$('vur').value);
+$('ten').onclick=()=>speak('Hello. JARVIS voice test.');
+$('tur').onclick=()=>speak('السلام علیکم، میں جاروس ہوں۔');
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{$('in').value=b.dataset.c;$('in').focus()});
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>document.querySelectorAll('[data-t]').forEach(x=>{x.setAttribute('aria-pressed',x===b);$(x.dataset.t).hidden=x!==b}));
+$('web').onclick=()=>flip($('web'));
+$('qv').onclick=()=>{document.querySelector('[data-t=chat]').click();$('mic').click();$('mic').scrollIntoView({block:'center'})};
+$('qs').onclick=()=>{document.querySelector('[data-t=chat]').click();if($('web').hidden)note('Web search is not available here.');else $('web').setAttribute('aria-pressed','true');$('in').focus()};
+$('qg').onclick=()=>{document.querySelector('[data-t=settings]').click();$('ven').scrollIntoView({block:'center'})};
+$('auto').onclick=()=>flip($('auto'));
+$('mem').onclick=()=>{flip($('mem'));pressed($('mem'))?save():store('jarvis',null)};
+$('clear').onclick=()=>{
+ if(!sure){sure=true;$('clear').textContent='Tap again to delete all';setTimeout(()=>{sure=false;$('clear').textContent='Clear history'},4000);return}
+ sure=false;history=[];last='';store('jarvis',null);$('log').replaceChildren();$('clear').textContent='History cleared';status();
+};
+$('lang').onchange=voices;
+if(synth){synth.onvoiceschanged=voices;voices()}
+const saved=store('jarvis');
+if(Array.isArray(saved)){history=saved;$('mem').setAttribute('aria-pressed','true');saved.forEach(m=>add(m.role==='user'?'user':'ai',m.content));last=saved.filter(m=>m.role==='assistant').pop()?.content||''}
+status();setInterval(status,1000);
+(async()=>{
+ sample=async(messages)=>{
+  let password=store('jarvis-pass')||prompt('Enter your JARVIS password');
+  if(!password)throw{message:'Password needed.'};
+  const res=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password,messages})});
+  const data=await res.json().catch(()=>({error:'Backend not found. Check the Netlify function.'}));
+  if(!res.ok){if(res.status===401)store('jarvis-pass',null);throw{message:data.error}}
+  store('jarvis-pass',password);return data;
+ };
+ aiState=sample?'Ready':'Not connected';status();
+ try{if(sample&&(await sample.limits()).webSearch)$('web').hidden=false}catch(e){}
+})();
+</script>

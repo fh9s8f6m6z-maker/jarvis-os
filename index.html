@@ -221,7 +221,13 @@ status();setInterval(status,1000);
   if(!res.ok){if(res.status===401)store('jarvis-pass',null);throw{message:data.error}}
   store('jarvis-pass',password);return data;
  };
- aiState=sample?'Ready':'Not connected';status();
- try{if(sample&&(await sample.limits()).webSearch)$('web').hidden=false}catch(e){}
+ aiState='Checking connection…';status();
+ try{
+  const check=await fetch('/api/chat',{method:'GET',cache:'no-store'});
+  const data=await check.json();
+  if(!check.ok||!data.configured) throw new Error(data.error||'Server settings are missing.');
+  aiState='Ready';
+ }catch(e){aiState='Connection issue';note(e.message||'Could not reach JARVIS backend.');}
+ status();
 })();
 </script>

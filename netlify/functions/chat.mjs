@@ -3,8 +3,16 @@ const MODEL = 'gemini-3.5-flash-lite';
 const reply = (status, data) => Response.json(data, { status });
 
 export default async (req) => {
-  if (req.method !== 'POST') return reply(405, { error: 'Use POST.' });
   const key = process.env.GEMINI_API_KEY, pass = process.env.APP_PASSWORD;
+  if (req.method === 'GET') {
+    const configured = Boolean(key && pass);
+    return reply(configured ? 200 : 503, {
+      configured,
+      model: MODEL,
+      error: configured ? undefined : 'Server settings are missing. Add GEMINI_API_KEY and APP_PASSWORD in Netlify.'
+    });
+  }
+  if (req.method !== 'POST') return reply(405, { error: 'Use POST.' });
   if (!key || !pass) return reply(500, { error: 'Server settings are missing.' });
 
   let body;
@@ -32,9 +40,12 @@ export default async (req) => {
     const data = await res.json();
     if (!res.ok) {
       console.error(res.status, data.error?.message);
+      const detail = typeof data.error?.message === 'string'
+        ? data.error.message.slice(0, 400)
+        : 'Google did not provide an error description.';
       const msg = res.status === 429
         ? 'Gemini limit reached. Wait and try again.'
-        : `Gemini API error ${res.status}. Check your key and Netlify logs.`;
+        : `Gemini API error ${res.status}: ${detail}`;
       return reply(502, { error: msg });
     }
     const text = (data.candidates?.[0]?.content?.parts || [])
